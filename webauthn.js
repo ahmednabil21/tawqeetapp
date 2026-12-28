@@ -75,6 +75,12 @@
     if (name === 'NotSupportedError' || name === 'InvalidStateError') {
       return { code: 'WEBAUTHN_UNSUPPORTED', message: error.message || name };
     }
+    if (name === 'SecurityError') {
+      return {
+        code: 'WEBAUTHN_RPID_MISMATCH',
+        message: error.message || 'Passkey rpId does not match this page host',
+      };
+    }
     return {
       code: 'WEBAUTHN_FAILED',
       message: (error && error.message) || 'WebAuthn request failed',
