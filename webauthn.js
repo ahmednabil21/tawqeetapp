@@ -16,24 +16,42 @@
     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
   }
 
+  function reviveCredential(credential) {
+    return Object.assign({}, credential, {
+      type: credential.type || 'public-key',
+      id: b64urlToBytes(credential.id),
+      transports: credential.transports && credential.transports.length
+        ? credential.transports
+        : ['internal'],
+    });
+  }
+
   function reviveCreateOptions(publicKey) {
     return Object.assign({}, publicKey, {
       challenge: b64urlToBytes(publicKey.challenge),
       user: Object.assign({}, publicKey.user, {
         id: b64urlToBytes(publicKey.user.id),
       }),
-      excludeCredentials: (publicKey.excludeCredentials || []).map(function (c) {
-        return Object.assign({}, c, { id: b64urlToBytes(c.id) });
-      }),
+      excludeCredentials: (publicKey.excludeCredentials || []).map(reviveCredential),
+      hints: ['client-device'],
+      authenticatorSelection: Object.assign(
+        {
+          authenticatorAttachment: 'platform',
+          residentKey: 'required',
+          userVerification: 'required',
+        },
+        publicKey.authenticatorSelection || {}
+      ),
     });
   }
 
   function reviveGetOptions(publicKey) {
     return Object.assign({}, publicKey, {
       challenge: b64urlToBytes(publicKey.challenge),
-      allowCredentials: (publicKey.allowCredentials || []).map(function (c) {
-        return Object.assign({}, c, { id: b64urlToBytes(c.id) });
-      }),
+      rpId: publicKey.rpId,
+      userVerification: publicKey.userVerification || 'required',
+      allowCredentials: (publicKey.allowCredentials || []).map(reviveCredential),
+      hints: ['client-device'],
     });
   }
 
