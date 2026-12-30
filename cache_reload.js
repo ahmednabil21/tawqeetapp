@@ -27,6 +27,11 @@
     return navigator.serviceWorker.getRegistrations().then(function (registrations) {
       return Promise.all(
         registrations.map(function (registration) {
+          var script = (registration.active && registration.active.scriptURL) ||
+            (registration.waiting && registration.waiting.scriptURL) ||
+            (registration.installing && registration.installing.scriptURL) ||
+            '';
+          if (script.indexOf('push-worker.js') >= 0) return Promise.resolve(false);
           return registration.unregister();
         })
       );
